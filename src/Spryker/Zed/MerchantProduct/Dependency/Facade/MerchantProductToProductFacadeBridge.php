@@ -63,4 +63,12 @@ class MerchantProductToProductFacadeBridge implements MerchantProductToProductFa
     {
         return $this->productFacade->findProductConcreteById($idProduct);
     }
+
+    /**
+     * @return array<int>
+     */
+    public function findProductConcreteIdsByAbstractProductId(int $idProductAbstract): array
+    {
+        return $this->productFacade->findProductConcreteIdsByAbstractProductId($idProductAbstract);
+    }
 }

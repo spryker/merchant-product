@@ -38,4 +38,9 @@ interface MerchantProductToProductFacadeInterface
      * @return \Generated\Shared\Transfer\ProductConcreteTransfer|null
      */
     public function findProductConcreteById($idProduct);
+
+    /**
+     * @return array<int>
+     */
+    public function findProductConcreteIdsByAbstractProductId(int $idProductAbstract): array;
 }

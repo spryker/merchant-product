@@ -7,6 +7,8 @@
 
 namespace Spryker\Zed\MerchantProduct\Dependency\Facade;
 
+use Generated\Shared\Transfer\DeferredEventTransfer;
+
 interface MerchantProductToEventBehaviorFacadeInterface
 {
     /**
@@ -15,4 +17,6 @@ interface MerchantProductToEventBehaviorFacadeInterface
      * @return array<int>
      */
     public function getEventTransferIds(array $eventTransfers);
+
+    public function triggerDeferredEvent(DeferredEventTransfer $deferredEventTransfer): void;
 }

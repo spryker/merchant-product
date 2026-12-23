@@ -7,6 +7,8 @@
 
 namespace Spryker\Zed\MerchantProduct\Dependency\Facade;
 
+use Generated\Shared\Transfer\DeferredEventTransfer;
+
 class MerchantProductToEventBehaviorFacadeBridge implements MerchantProductToEventBehaviorFacadeInterface
 {
     /**
@@ -30,5 +32,10 @@ class MerchantProductToEventBehaviorFacadeBridge implements MerchantProductToEve
     public function getEventTransferIds(array $eventTransfers)
     {
         return $this->eventBehaviorFacade->getEventTransferIds($eventTransfers);
+    }
+
+    public function triggerDeferredEvent(DeferredEventTransfer $deferredEventTransfer): void
+    {
+        $this->eventBehaviorFacade->triggerDeferredEvent($deferredEventTransfer);
     }
 }

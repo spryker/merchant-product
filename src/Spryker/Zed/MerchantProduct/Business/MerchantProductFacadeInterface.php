@@ -225,6 +225,8 @@ interface MerchantProductFacadeInterface
      * - Deletes the existing association if `MerchantProductTransfer.idMerchant` is null.
      * - Replaces the association if a different merchant is assigned.
      * - Does nothing if the same merchant is already assigned.
+     * - Creates deferred publish events for the product abstract and its product concretes if the association was created, replaced or deleted.
+     * - The deferred publish events are sent at the end of the request or console command.
      *
      * @api
      *

@@ -62,6 +62,8 @@ class MerchantProductBusinessFactory extends AbstractBusinessFactory
         return new MerchantProductUpdater(
             $this->getEntityManager(),
             $this->getRepository(),
+            $this->getEventBehaviorFacade(),
+            $this->getProductFacade(),
         );
     }
 

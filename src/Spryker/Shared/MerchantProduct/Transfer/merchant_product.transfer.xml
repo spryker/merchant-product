@@ -165,4 +165,9 @@
         <property name="id" type="int"/>
         <property name="modifiedColumns" type="array" singular="modifiedColumns"/>
     </transfer>
+
+    <transfer name="DeferredEvent" strict="true">
+        <property name="eventName" type="string" description="Name of the event to trigger at the end of the request or console command"/>
+        <property name="entityIds" type="int[]" singular="idEntity" description="IDs of the entities to trigger the event for"/>
+    </transfer>
 </transfers>

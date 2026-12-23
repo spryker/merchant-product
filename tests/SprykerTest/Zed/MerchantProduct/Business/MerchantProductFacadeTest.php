@@ -47,6 +47,10 @@ class MerchantProductFacadeTest extends Unit
      */
     protected const TEST_MERCHANT_REFERENCE = 'test-merchant-reference';
 
+    protected const string EVENT_PRODUCT_ABSTRACT_PUBLISH = 'Product.product_abstract.publish';
+
+    protected const string EVENT_PRODUCT_CONCRETE_PUBLISH = 'Product.product_concrete.publish';
+
     /**
      * @var \SprykerTest\Zed\MerchantProduct\MerchantProductBusinessTester
      */
@@ -895,6 +899,68 @@ class MerchantProductFacadeTest extends Unit
         $this->assertNull($result);
     }
 
+    public function testGivenMerchantProductWhenMerchantChangesThenProductAbstractAndConcretesArePublished(): void
+    {
+        // Arrange
+        $productConcreteTransfer = $this->tester->haveProduct();
+        $this->haveMerchantProductForProductAbstract($productConcreteTransfer->getFkProductAbstractOrFail());
+        $triggeredEventIds = $this->tester->mockEventFacade();
+
+        // Act
+        $this->tester->getFacade()->updateMerchantProduct(
+            (new MerchantProductTransfer())
+                ->setIdProductAbstract($productConcreteTransfer->getFkProductAbstractOrFail())
+                ->setIdMerchant($this->tester->haveMerchant()->getIdMerchantOrFail()),
+        );
+
+        // Assert
+        $this->assertCount(0, $triggeredEventIds);
+        $this->tester->triggerRuntimeEvents();
+        $this->assertSame([$productConcreteTransfer->getFkProductAbstractOrFail()], $triggeredEventIds[static::EVENT_PRODUCT_ABSTRACT_PUBLISH]);
+        $this->assertSame([$productConcreteTransfer->getIdProductConcreteOrFail()], $triggeredEventIds[static::EVENT_PRODUCT_CONCRETE_PUBLISH]);
+    }
+
+    public function testGivenMerchantProductWhenMerchantIsRemovedThenProductAbstractAndConcretesArePublished(): void
+    {
+        // Arrange
+        $productConcreteTransfer = $this->tester->haveProduct();
+        $this->haveMerchantProductForProductAbstract($productConcreteTransfer->getFkProductAbstractOrFail());
+        $triggeredEventIds = $this->tester->mockEventFacade();
+
+        // Act
+        $this->tester->getFacade()->updateMerchantProduct(
+            (new MerchantProductTransfer())
+                ->setIdProductAbstract($productConcreteTransfer->getFkProductAbstractOrFail())
+                ->setIdMerchant(null),
+        );
+
+        // Assert
+        $this->assertCount(0, $triggeredEventIds);
+        $this->tester->triggerRuntimeEvents();
+        $this->assertSame([$productConcreteTransfer->getFkProductAbstractOrFail()], $triggeredEventIds[static::EVENT_PRODUCT_ABSTRACT_PUBLISH]);
+        $this->assertSame([$productConcreteTransfer->getIdProductConcreteOrFail()], $triggeredEventIds[static::EVENT_PRODUCT_CONCRETE_PUBLISH]);
+    }
+
+    public function testGivenMerchantProductWhenMerchantIsUnchangedThenNothingIsPublished(): void
+    {
+        // Arrange
+        $productConcreteTransfer = $this->tester->haveProduct();
+        $merchantTransfer = $this->haveMerchantProductForProductAbstract($productConcreteTransfer->getFkProductAbstractOrFail());
+        $triggeredEventIds = $this->tester->mockEventFacade();
+
+        // Act
+        $this->tester->getFacade()->updateMerchantProduct(
+            (new MerchantProductTransfer())
+                ->setIdProductAbstract($productConcreteTransfer->getFkProductAbstractOrFail())
+                ->setIdMerchant($merchantTransfer->getIdMerchantOrFail()),
+        );
+
+        // Assert
+        $this->tester->triggerRuntimeEvents();
+        $this->assertArrayNotHasKey(static::EVENT_PRODUCT_ABSTRACT_PUBLISH, $triggeredEventIds);
+        $this->assertArrayNotHasKey(static::EVENT_PRODUCT_CONCRETE_PUBLISH, $triggeredEventIds);
+    }
+
     /**
      * @dataProvider provideConcreteProductSkuMerchantReferenceMapData
      */
@@ -1081,5 +1147,16 @@ class MerchantProductFacadeTest extends Unit
         );
         $this->assertNotNull($storedRelation);
         $this->assertSame($existingRelation->getIdMerchantProductAbstract(), $storedRelation->getIdMerchantProductAbstract());
+    }
+
+    protected function haveMerchantProductForProductAbstract(int $idProductAbstract): MerchantTransfer
+    {
+        $merchantTransfer = $this->tester->haveMerchant();
+        $this->tester->haveMerchantProduct([
+            MerchantProductTransfer::ID_MERCHANT => $merchantTransfer->getIdMerchant(),
+            MerchantProductTransfer::ID_PRODUCT_ABSTRACT => $idProductAbstract,
+        ]);
+
+        return $merchantTransfer;
     }
 }
